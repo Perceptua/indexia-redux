@@ -25,7 +25,7 @@ import sys
 import notelib
 
 
-def render(seed, cands, staged, stage):
+def render(seed, cands, staged, stage, room=None, max_queue=None):
     if not cands:
         return (f"[provoke] no move-1 candidates for {seed} — either nothing is "
                 f"semantically near, or everything near is already graph-connected")
@@ -39,6 +39,9 @@ def render(seed, cands, staged, stage):
     if stage and staged:
         lines.append(f"[provoke] staged {len(staged)} SUGGEST_LINK edge(s) — "
                      f"ratify with:  link.sh ratify {seed} <id>")
+    if stage and room is not None and len(staged) < len(cands) and len(staged) >= room:
+        lines.append(f"[provoke] queue {'full' if not room else 'filled'} at {max_queue} — "
+                     f"decide some suggestions (or pass --max-queue) to stage the rest")
     elif not stage:
         lines.append("[provoke] preview only — re-run with --stage to propose these as suggested links")
     return "\n".join(lines)
@@ -62,6 +65,10 @@ def main():
     p.add_argument("--no-cache", action="store_true", dest="no_cache",
                    help="query the vector index live instead of the nightly k-NN cache "
                         "(freshest, but pays a full ANN rebuild if anything was embedded since)")
+    p.add_argument("--max-queue", dest="max_queue", type=int,
+                   default=notelib.SUGGESTION_MAX_QUEUE,
+                   help=f"stage only while fewer than this many suggestions stand undecided "
+                        f"(default {notelib.SUGGESTION_MAX_QUEUE}, the digest's own ceiling)")
     p.add_argument("--json", action="store_true", help="print seed/candidates/staged as JSON")
     args = p.parse_args()
 
@@ -81,10 +88,15 @@ def main():
 
     cands = [c for c in cands if c["score"] >= args.min_score]
 
-    staged = []
+    # --stage obeys the same standing-depth ceiling as the nightly digest: a hand-run move 1 is
+    # still the machine proposing, and the queue's five is a fact about the reader, not the caller.
+    staged, room = [], None
     if args.stage and cands:
         lm = notelib.LinkManager(db)
+        room = max(0, args.max_queue - notelib.suggested_link_count(db))
         for c in cands:
+            if len(staged) >= room:
+                break
             rationale = (f"move-1: semantically near (score={c['score']:.3f}), "
                          f"no <= {args.depth}-hop BINDS/BEGETS path to the seed")
             try:
@@ -94,10 +106,11 @@ def main():
                 pass   # already linked/suggested since the candidate query — skip
 
     if args.json:
-        print(json.dumps({"seed": args.seed, "candidates": cands, "staged": staged},
+        print(json.dumps({"seed": args.seed, "candidates": cands, "staged": staged,
+                          "room": room, "max_queue": args.max_queue},
                          indent=2, ensure_ascii=False))
     else:
-        print(render(args.seed, cands, staged, args.stage))
+        print(render(args.seed, cands, staged, args.stage, room, args.max_queue))
 
 
 if __name__ == "__main__":

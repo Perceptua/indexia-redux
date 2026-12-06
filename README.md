@@ -407,8 +407,9 @@ bash scripts/seed-binds.sh staging/manifests/binds.tsv             # suggest + r
 an unbounded queue quietly erodes the rule that you decide every link, because what nobody can read,
 nobody decides. So three limits hold the queue at human size:
 
-- the digest **stages nothing once 50 suggestions are already standing** (`--max-queue`). This is
-  the one that actually bounds it, and it binds from the first run;
+- the digest **stages nothing once 5 suggestions are already standing** (`--max-queue`; lowered from
+  50 in v0.9.2). This is the one that actually bounds it, and it binds from the first run.
+  `provoke.sh --stage` obeys the same ceiling;
 - the digest **stages at most 5 per run**, at most 1 per note, and only above a similarity floor (it
   still *renders* everything it found — see [Maintenance loop](#maintenance-loop));
 - `scripts/link-expiry.sh` **sweeps `suggested` edges older than 30 days**, weekly. Unratified for a
@@ -426,7 +427,7 @@ dispose" claimed all along.
 
 A full queue is **not** a stalled job, and the digest says so in the places you would look: the
 header of `recent/provocations.md` carries a "the queue is full" note, and the scheduler log names
-the limit that bound the run (`queue full at 50` / `room for 3 under the ceiling of 50` / `cap 10`).
+the limit that bound the run (`queue full at 5` / `room for 3 under the ceiling of 5` / `cap 5`).
 Nothing is lost while it is full — every candidate is still rendered, and staging resumes the next
 run after you ratify or reject enough to make room.
 
@@ -435,7 +436,7 @@ bash scripts/link-expiry.sh --dry-run     # what would be swept, and the cutoff
 bash scripts/link-expiry.sh               # sweep (Op EXPIRE_LINKS)
 ```
 
-The sweep is deliberately timid: it deletes nothing at all while the queue is **10 edges or shorter**
+The sweep is deliberately timid: it deletes nothing at all while the queue is **4 edges or shorter**
 (a short list is a to-do list, not a backlog), it never touches a **ratified** edge (that is corpus —
 only a proposal may be deleted, §2.4), and it never touches an edge with **no `created_at`**, since it
 only deletes what it can prove is stale. Tune with `--max-age-days` / `--keep-min`.

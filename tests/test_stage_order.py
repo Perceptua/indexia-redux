@@ -131,8 +131,8 @@ check("the queue ceiling leaves room above the sweep's keep-min — inverted, a 
       lib.notelib.SUGGESTION_KEEP_MIN < lib.notelib.SUGGESTION_MAX_QUEUE,
       f"keep-min {lib.notelib.SUGGESTION_KEEP_MIN}, "
       f"ceiling {lib.notelib.SUGGESTION_MAX_QUEUE}")
-check("the ceiling admits more than one run's worth, or the cap would never bind",
-      pd.STAGE_CAP < lib.notelib.SUGGESTION_MAX_QUEUE,
+check("the per-run cap never exceeds the ceiling — one run may fill the queue, never overfill it",
+      pd.STAGE_CAP <= lib.notelib.SUGGESTION_MAX_QUEUE,
       f"cap {pd.STAGE_CAP}, ceiling {lib.notelib.SUGGESTION_MAX_QUEUE}")
 check("build() defaults to the shipped ceiling rather than to no ceiling",
       __import__("inspect").signature(pd.build).parameters["max_queue"].default
