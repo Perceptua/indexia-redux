@@ -1521,10 +1521,15 @@ class LinkManager:
 # first run instead, and binds against the thing that actually matters — how much is standing
 # undecided now, which is a fact about the reader, not about the calendar.
 SUGGESTION_MAX_AGE_DAYS = 30    # unratified for a month = implicitly declined
-SUGGESTION_KEEP_MIN = 10        # never prune a queue this short — a to-do list is not a backlog
-SUGGESTION_MAX_QUEUE = 50       # ...and never let it grow past this: the digest stops proposing
+SUGGESTION_KEEP_MIN = 4         # never prune a queue this short — a to-do list is not a backlog
+SUGGESTION_MAX_QUEUE = 5        # ...and never let it grow past this: the digest stops proposing
                                 # until you decide some. KEEP_MIN < MAX_QUEUE is load-bearing —
                                 # inverted, a queue could neither be added to nor pruned.
+# Lowered from 50 / 10 in v0.9.2. The reader's working expectation was "five suggested binds",
+# and STAGE_CAP = 5 (per *run*) looked like that number but is a rate: four nightly runs left 14
+# standing against a ceiling of 50 that would not bind for weeks. The ceiling is now the five;
+# STAGE_CAP only matters on a run that finds the queue empty. KEEP_MIN followed it down to stay
+# beneath it, so a full queue that nobody touches still ages out after MAX_AGE_DAYS and refills.
 EXPIRE_SAMPLE = 25              # pairs recorded verbatim on the Op (the count is always exact)
 
 
