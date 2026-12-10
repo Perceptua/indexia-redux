@@ -2,7 +2,7 @@
 #
 # Thin wrappers over scripts/*.sh (which do the real work via scripts/lib.sh); see
 # README.md#scripts for the full reference. Docker + python3 live in WSL, so run this
-# from WSL — e.g. `wsl -d ubuntu -- bash -lc 'cd ~/indexia && make up'`.
+# from WSL — e.g. `wsl -d ubuntu -- bash -lc 'make up'`.
 #
 #   make              show this help
 #   make up ui-up     bring the DB and the graph UI up

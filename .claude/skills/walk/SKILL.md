@@ -28,7 +28,7 @@ of this skill:
 - **Execution:** Docker + python3 live in WSL Ubuntu — run through the WSL wrapper from the repo
   root:
   ```bash
-  wsl -d ubuntu -- bash -lc 'cd /home/aphorikles/indexia && bash scripts/analytics.sh walks'
+  wsl -d ubuntu -- bash -lc 'bash scripts/analytics.sh walks'
   ```
 
 ## Recording — `walk.sh`
@@ -52,9 +52,9 @@ of this skill:
 | `visited [--ascending] [--limit N]` | attention per note across all walks |
 
 ```bash
-wsl -d ubuntu -- bash -lc 'cd /home/aphorikles/indexia && bash scripts/walk.sh start --seed 20260722T101500000Z --intent "how does emergence recur?"'
-wsl -d ubuntu -- bash -lc 'cd /home/aphorikles/indexia && bash scripts/walk.sh visit <walk> <note>'
-wsl -d ubuntu -- bash -lc 'cd /home/aphorikles/indexia && bash scripts/walk.sh save <walk> && bash scripts/analytics.sh replay <walk>'
+wsl -d ubuntu -- bash -lc 'bash scripts/walk.sh start --seed 20260722T101500000Z --intent "how does emergence recur?"'
+wsl -d ubuntu -- bash -lc 'bash scripts/walk.sh visit <walk> <note>'
+wsl -d ubuntu -- bash -lc 'bash scripts/walk.sh save <walk> && bash scripts/analytics.sh replay <walk>'
 ```
 
 `--json` on any verb prints raw output.

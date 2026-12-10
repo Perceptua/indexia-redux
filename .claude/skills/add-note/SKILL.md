@@ -15,7 +15,7 @@ what the user gives you, but the user is the committer.
 - **Execution:** Docker + python3 live in WSL Ubuntu, so run everything through the WSL wrapper
   from the repo root, e.g.:
   ```bash
-  wsl -d ubuntu -- bash -lc 'cd /home/aphorikles/indexia && bash scripts/add-note.sh --title "..." --body "..."'
+  wsl -d ubuntu -- bash -lc 'bash scripts/add-note.sh --title "..." --body "..."'
   ```
 
 ## Fields (all optional flags map to ddl/schema.sql §20-25)
@@ -42,14 +42,14 @@ it shortly after, so the commit is instant (async, the default). `--embed` embed
 
 Typical (you draft the body, the user has approved the wording):
 ```bash
-wsl -d ubuntu -- bash -lc 'cd /home/aphorikles/indexia && bash scripts/add-note.sh \
+wsl -d ubuntu -- bash -lc 'bash scripts/add-note.sh \
   --title "Atomicity" --author human --source-ref "Luhmann 1992" \
   --body "A note should carry exactly one idea, stated in full sentences so it stands alone."'
 ```
 
 Long/multi-line body — write it to a file first and use `--body-file`:
 ```bash
-wsl -d ubuntu -- bash -lc 'cd /home/aphorikles/indexia && bash scripts/add-note.sh --title "..." --body-file /tmp/draft.md'
+wsl -d ubuntu -- bash -lc 'bash scripts/add-note.sh --title "..." --body-file /tmp/draft.md'
 ```
 
 The script prints `created Note <id> · Op <id> · queued for embedding` (or `embedded (…)` with

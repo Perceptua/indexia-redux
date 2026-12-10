@@ -44,7 +44,7 @@ translate, or "clean up."** The words in every note must be the human's, charact
 
 5. **Write ratified notes to staging.** Mint one id per approved note (preserving reading order):
    ```bash
-   wsl -d ubuntu -- bash -lc 'cd /home/aphorikles/indexia && bash scripts/new-id.sh <N>'
+   wsl -d ubuntu -- bash -lc 'bash scripts/new-id.sh <N>'
    ```
    For each approved note, write `staging/<id>.md` (use the ids in order) with this exact shape:
    ```
@@ -58,8 +58,8 @@ translate, or "clean up."** The words in every note must be the human's, charact
 
 6. **Verify + hand off.** Confirm the files parse, then move the image aside:
    ```bash
-   wsl -d ubuntu -- bash -lc 'cd /home/aphorikles/indexia && bash scripts/ingest-staging.sh --dry-run'
-   wsl -d ubuntu -- bash -lc 'cd /home/aphorikles/indexia && mkdir -p staging/scans/processed && mv "staging/scans/<image>" staging/scans/processed/'
+   wsl -d ubuntu -- bash -lc 'bash scripts/ingest-staging.sh --dry-run'
+   wsl -d ubuntu -- bash -lc 'mkdir -p staging/scans/processed && mv "staging/scans/<image>" staging/scans/processed/'
    ```
    Tell the user the notes are staged, where they are, and that they can revise the files and then run
    `bash scripts/ingest-staging.sh` to commit + embed them.

@@ -20,8 +20,10 @@ analytics layer, and a maintenance scheduler — all driven from `scripts/`.
 > [Status & roadmap](#status--roadmap) at the end for what's built and what's open.
 
 > **Running scripts.** Docker + `python3` live in WSL Ubuntu, so run everything from the repo root in
-> WSL — e.g. `wsl -d ubuntu -- bash -lc 'cd ~/indexia && bash scripts/status.sh'`. The examples below
-> drop the WSL prefix for brevity.
+> WSL — e.g. `wsl -d ubuntu -- bash -lc 'bash scripts/status.sh'`. No `cd` is needed: launched
+> from a `\\wsl.localhost\Ubuntu\...` working directory, `wsl.exe` starts in the matching Linux
+> path, so commands stay correct wherever the checkout lives. The examples below drop the WSL
+> prefix for brevity.
 
 ## Prerequisites
 

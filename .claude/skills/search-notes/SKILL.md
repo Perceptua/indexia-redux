@@ -18,7 +18,7 @@ writes, ratifies, or commits.
 - **Execution:** Docker + python3 live in WSL Ubuntu, so run everything through the WSL wrapper from
   the repo root, e.g.:
   ```bash
-  wsl -d ubuntu -- bash -lc 'cd /home/aphorikles/indexia && bash scripts/search.sh -q "atomic notes"'
+  wsl -d ubuntu -- bash -lc 'bash scripts/search.sh -q "atomic notes"'
   ```
 
 ## Semantic — by meaning
@@ -33,7 +33,7 @@ Each hit shows a `score` (cosine similarity, `1.000` = identical). Notes still a
 (`pending-embed`) can't match yet and simply won't appear.
 
 ```bash
-wsl -d ubuntu -- bash -lc 'cd /home/aphorikles/indexia && bash scripts/search.sh -q "structure emerges from links, not folders" -k 5'
+wsl -d ubuntu -- bash -lc 'bash scripts/search.sh -q "structure emerges from links, not folders" -k 5'
 ```
 
 ## Lexical / metadata — exact-ish filters (AND-combined)
@@ -51,7 +51,7 @@ wsl -d ubuntu -- bash -lc 'cd /home/aphorikles/indexia && bash scripts/search.sh
 With **no arguments**, `search.sh` lists the most recent notes (a plain browse).
 
 ```bash
-wsl -d ubuntu -- bash -lc 'cd /home/aphorikles/indexia && bash scripts/search.sh --title Folgezettel --author human --since 2026-07-01'
+wsl -d ubuntu -- bash -lc 'bash scripts/search.sh --title Folgezettel --author human --since 2026-07-01'
 ```
 
 ## Common flags

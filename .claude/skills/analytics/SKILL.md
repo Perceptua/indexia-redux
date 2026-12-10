@@ -21,7 +21,7 @@ Driven by `scripts/analytics.sh`.
 - Everything reads the graph only — no embedder needed, except `replay`.
 - **Execution:** run through the WSL wrapper from the repo root:
   ```bash
-  wsl -d ubuntu -- bash -lc 'cd /home/aphorikles/indexia && bash scripts/analytics.sh communities'
+  wsl -d ubuntu -- bash -lc 'bash scripts/analytics.sh communities'
   ```
 
 ## Reports
@@ -40,9 +40,9 @@ Driven by `scripts/analytics.sh`.
 first five against the graph as it stood then. `--json` prints raw output.
 
 ```bash
-wsl -d ubuntu -- bash -lc 'cd /home/aphorikles/indexia && bash scripts/analytics.sh autocatalysis --members'
-wsl -d ubuntu -- bash -lc 'cd /home/aphorikles/indexia && bash scripts/analytics.sh fitness --limit 15'
-wsl -d ubuntu -- bash -lc 'cd /home/aphorikles/indexia && bash scripts/analytics.sh communities --as-of 20260701T000000000Z'
+wsl -d ubuntu -- bash -lc 'bash scripts/analytics.sh autocatalysis --members'
+wsl -d ubuntu -- bash -lc 'bash scripts/analytics.sh fitness --limit 15'
+wsl -d ubuntu -- bash -lc 'bash scripts/analytics.sh communities --as-of 20260701T000000000Z'
 ```
 
 ## Presenting results

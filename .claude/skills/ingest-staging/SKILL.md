@@ -14,7 +14,7 @@ is the note `id`; its contents are `name: value` property lines. Successful file
 - Database up (`bash scripts/status.sh` / `bash scripts/up.sh`).
 - **Execution** through the WSL wrapper from the repo root:
   ```bash
-  wsl -d ubuntu -- bash -lc 'cd /home/aphorikles/indexia && bash scripts/ingest-staging.sh'
+  wsl -d ubuntu -- bash -lc 'bash scripts/ingest-staging.sh'
   ```
 
 ## File format
@@ -47,11 +47,11 @@ and write it to `staging/<id>.md`. See `staging/README.md` for the full referenc
 
 1. **Preview first** — validate and parse without inserting or moving anything:
    ```bash
-   wsl -d ubuntu -- bash -lc 'cd /home/aphorikles/indexia && bash scripts/ingest-staging.sh --dry-run'
+   wsl -d ubuntu -- bash -lc 'bash scripts/ingest-staging.sh --dry-run'
    ```
 2. **Ingest for real:**
    ```bash
-   wsl -d ubuntu -- bash -lc 'cd /home/aphorikles/indexia && bash scripts/ingest-staging.sh'
+   wsl -d ubuntu -- bash -lc 'bash scripts/ingest-staging.sh'
    ```
 
 The script prints one line per file (`OK … -> Note <id> [embedded|pending-embed]` or
