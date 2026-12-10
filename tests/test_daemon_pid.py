@@ -40,7 +40,7 @@ os.makedirs(RUN_DIR, exist_ok=True)
 decoy = None
 try:
     # A process that is NOT the daemon but says the daemon's name. This is the shape of the
-    # `wsl -d ubuntu -- bash -lc 'cd ~/indexia && ... scripts/ui.py ...'` that got killed.
+    # `wsl -d ubuntu -- bash -lc '... scripts/ui.py ...'` that got killed.
     #
     # Two commands, not one: bash exec()s a lone simple command and takes over its argv, which
     # would drop the marker and leave the decoy named plain `sleep`. The `;` forces bash to stay

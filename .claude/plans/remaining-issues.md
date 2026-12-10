@@ -23,7 +23,7 @@ file records the decisions for what's left, with enough implementation context t
 **Working context for the build session**
 - All core logic is in [`scripts/notelib.py`](../../scripts/notelib.py); every CLI is a thin
   `scripts/*.sh` wrapper (sources `lib.sh`, `load_env`, exports `BASE_URL DB ARCADEDB_ROOT_PASSWORD`,
-  execs the `.py`). Run everything via `wsl -d ubuntu -- bash -lc 'cd ~/indexia && …'`.
+  execs the `.py`). Run everything via `wsl -d ubuntu -- bash -lc '…'`.
 - **Corpus is live and intact: 101 De Anima notes** (100 sample + 1 produced), 77 CATALYZES,
   7 SUPERSEDES, ~18 ratified + ~many suggested LINKS_TO, 11 Clusters, 1 saved Trace. Test against it;
   keep it intact (mirror the report's §7 approach: targeted scripts in a scratch dir, reversible edits).

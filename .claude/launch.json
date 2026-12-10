@@ -4,7 +4,7 @@
     {
       "name": "indexia-ui",
       "runtimeExecutable": "wsl",
-      "runtimeArgs": ["-d", "ubuntu", "--", "bash", "-lc", "cd /home/aphorikles/indexia && exec scripts/ui.sh run"],
+      "runtimeArgs": ["-d", "ubuntu", "--", "bash", "-lc", "exec scripts/ui.sh run"],
       "port": 8420
     }
   ]

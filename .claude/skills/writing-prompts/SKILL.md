@@ -33,7 +33,7 @@ notes as the *healthiest* things in the graph. Fitness measures standing; this m
   thing in the digest.
 - **Execution:** run through the WSL wrapper from the repo root:
   ```bash
-  wsl -d ubuntu -- bash -lc 'cd /home/aphorikles/indexia && bash scripts/analytics.sh debt'
+  wsl -d ubuntu -- bash -lc 'bash scripts/analytics.sh debt'
   ```
 
 ## Commands
@@ -47,8 +47,8 @@ notes as the *healthiest* things in the graph. Fitness measures standing; this m
 | `analytics.sh debt --json` | raw rows: `id, label, descendants, binds, visited, attention, debt` |
 
 ```bash
-wsl -d ubuntu -- bash -lc 'cd /home/aphorikles/indexia && bash scripts/analytics.sh debt --limit 10'
-wsl -d ubuntu -- bash -lc 'cd /home/aphorikles/indexia && bash scripts/analytics.sh debt --as-of 20260701T000000000Z'
+wsl -d ubuntu -- bash -lc 'bash scripts/analytics.sh debt --limit 10'
+wsl -d ubuntu -- bash -lc 'bash scripts/analytics.sh debt --as-of 20260701T000000000Z'
 ```
 
 The nightly provocation digest renders the same thing as its last section, so
