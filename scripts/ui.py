@@ -1250,13 +1250,51 @@ def _graph_key(query):
     return (days, since, one("until"), as_of)
 
 
+# How long a client gets to finish the TLS handshake. A browser on the tailnet does it in a few
+# round trips (milliseconds); a client that has not finished in this long is not going to.
+TLS_HANDSHAKE_TIMEOUT = 10.0
+
+
+class TLSThreadingHTTPServer(ThreadingHTTPServer):
+    """ThreadingHTTPServer that runs the TLS handshake in each connection's own thread.
+
+    Wrapping the *listening* socket, the obvious way, puts the handshake inside accept(), which
+    runs on the single serve_forever thread before any worker exists. One client that opens TCP
+    and then stalls mid-handshake therefore stops every other connection. A path-MTU black hole
+    on the tailnet did exactly that: SYNs passed, the certificate flight never arrived, and the
+    whole UI hung. Here accept() returns a plain socket at once, and the handshake (bounded by
+    TLS_HANDSHAKE_TIMEOUT) happens in the worker, where a stall costs only that one connection.
+    """
+
+    def __init__(self, server_address, handler, context):
+        self.tls_context = context
+        super().__init__(server_address, handler)
+
+    def finish_request(self, request, client_address):
+        request.settimeout(TLS_HANDSHAKE_TIMEOUT)
+        try:
+            # wrap_socket detaches `request`; shutdown_request then closes a dead fd, harmlessly.
+            tls = self.tls_context.wrap_socket(request, server_side=True)
+        except (OSError, ssl.SSLError):
+            return   # timed out, plain HTTP on the TLS port, or a client that gave up: drop it
+        try:
+            tls.settimeout(None)   # the handshake bound only; the handler keeps its old behavior
+            self.RequestHandlerClass(tls, client_address, self)
+        finally:
+            try:
+                tls.close()
+            except OSError:
+                pass
+
+
 def make_server(db, host=BIND_HOST, port=DEFAULT_PORT, writable=True, embedder=notelib._UNSET,
                 tls=None, allowed_host=None):
     """A bound, not-yet-serving HTTP server. Split out so a test can bind port 0 and drive the
     real routes rather than a stand-in (tests/test_ui_write.py).
 
-    ``tls``, if given, is a ``(cert_path, key_path)`` pair — see scripts/tailscale.py — and the
-    socket is wrapped after binding so a bad cert fails at startup, not on the first request.
+    ``tls``, if given, is a ``(cert_path, key_path)`` pair — see scripts/tailscale.py. The cert is
+    loaded before binding so a bad one fails at startup, not on the first request, and each
+    connection's handshake runs in its own thread (TLSThreadingHTTPServer).
     ``allowed_host`` is the extra Host/Origin value the write guard accepts beyond loopback (the
     tailnet's MagicDNS FQDN); see Handler._host_allowed. Passing one without the other is legal
     but pointless — --tailscale in main() always sets both together.
@@ -1265,17 +1303,21 @@ def make_server(db, host=BIND_HOST, port=DEFAULT_PORT, writable=True, embedder=n
     one process that ever makes two, which shuts the first down before building the second."""
     Handler.state = State(db, writable=writable, embedder=embedder)
     Handler.allowed_host = allowed_host
+    context = None
+    if tls is not None:
+        # Loaded before binding, so a bad cert still fails at startup, not on the first request.
+        cert_path, key_path = tls
+        context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        context.load_cert_chain(certfile=str(cert_path), keyfile=str(key_path))
     try:
-        httpd = ThreadingHTTPServer((host, port), Handler)
+        if context is None:
+            httpd = ThreadingHTTPServer((host, port), Handler)
+        else:
+            httpd = TLSThreadingHTTPServer((host, port), Handler, context)
     except OSError as e:
         raise SystemExit(f"[ui] cannot bind {host}:{port} — {e}  "
                          f"(already running? scripts/ui.sh status)")
     httpd.daemon_threads = True
-    if tls is not None:
-        cert_path, key_path = tls
-        context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
-        context.load_cert_chain(certfile=str(cert_path), keyfile=str(key_path))
-        httpd.socket = context.wrap_socket(httpd.socket, server_side=True)
     return httpd
 
 
